@@ -1,0 +1,12 @@
+[tool.ruff]
+preview = true
+line-length = 88
+target-version = "py310"
+exclude = ["__pycache__", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.ruff.format]
+indent-style = "space"
+indent-width = 4

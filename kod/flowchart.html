@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systemflödesschema — Robot</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d1622;
+      --surface:  #131d2e;
+      --surface2: #1a2640;
+      --border:   #253347;
+      --amber:    #d4933a;
+      --amber-dim:#8b6020;
+      --text:     #e3ddd0;
+      --muted:    #6b7f99;
+      --green:    #4a9b6f;
+      --red:      #b8564a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 48px 32px 80px;
+    }
+
+    /* ── Header ── */
+    .header {
+      max-width: 960px;
+      margin: 0 auto 56px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .header-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .header p {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 13px;
+    }
+
+    /* ── Section ── */
+    .section {
+      max-width: 960px;
+      margin: 0 auto 56px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .section-title::before,
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-title span {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    /* ── Diagram card ── */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      overflow-x: auto;
+    }
+    .diagram-card .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── File table ── */
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .file-table th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .file-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border)/40%;
+      vertical-align: top;
+    }
+    .file-table tr:last-child td { border-bottom: none; }
+    .file-table tr:hover td { background: var(--surface2); }
+    .file-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .tag-py   { color: #61b0ff; border-color: #2a4d7a; background: #0d2040; }
+    .tag-c    { color: #a78bfa; border-color: #4c3a8a; background: #1a0f40; }
+    .tag-json { color: #4a9b6f; border-color: #2a5040; background: #0a2018; }
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      background: var(--surface2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--amber);
+    }
+
+    /* Mermaid theme overrides */
+    .mermaid svg { max-width: 100% !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <p class="header-eyebrow">Systemdokumentation · Robot</p>
+    <h1>Flödesschema</h1>
+    <p>Fullständig översikt över kommunikation och kontrollflöde mellan PC, Raspberry Pi, ATmega och sensorer.</p>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       1. SYSTEMÖVERSIKT
+  ══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span>1 · Systemöversikt</span></div>
+    <div class="diagram-card">
+      <div class="mermaid">
+flowchart LR
+    subgraph PC["💻 PC  (Operatör)"]
+        direction TB
+        GUI["RobotGUI\ngränssnitt.py"]
+        Client["PiClient\nTCP-klient"]
+        GUI -- "WASD / knappar" --> Client
+    end
+
+    subgraph RPI["🖥️ Raspberry Pi  (Hjärna)"]
+        direction TB
+        PCtoPI["PCtoPI\nPC_to_PI.py\nTCP-server :12345"]
+        RobotMain["robot_main.py\nHuvudloop"]
+        PItoATM["PItoATmega\nPI_to_ATmega.py\nUART-interface"]
+        LocalCPP["LocalCPP\nlocal_cpp.py\nBanplanering"]
+        AutoThread["Autonom\ntråd"]
+        sensor_state[("sensor_state\ndelad dict")]
+
+        PCtoPI -->|"kommandon"| RobotMain
+        RobotMain --> PItoATM
+        RobotMain --> AutoThread
+        AutoThread --> LocalCPP
+        LocalCPP -->|"autonomous_drive"| PItoATM
+        PItoATM <-->|"uppdaterar/läser"| sensor_state
+        sensor_state --> PCtoPI
+    end
+
+    subgraph ATM["⚙️ ATmega"]
+        direction TB
+        Styr["Styrmodul\nstyrmodulkod.c\nmotorkontroll"]
+        Sensor["Sensormodul\nSensormodul.c\nencoder + gyro"]
+    end
+
+    subgraph Sensorer["📡 Sensorer"]
+        Lidar["RPLidar"]
+        Kamera["Kamera\n(TODO)"]
+    end
+
+    Client  -->|"TCP JSON\ncommand / x_val / y_val"| PCtoPI
+    PCtoPI  -->|"TCP JSON\nsensors"| Client
+    PItoATM -->|"UART [x,y] / [S,S] / {LED}"| Styr
+    Styr    -->|"PWM"| Motorer[("Motorer")]
+    Sensor  -->|"UART $$tid,L,R,gyro"| PItoATM
+    Lidar   --> LocalCPP
+    Kamera -.->|"TODO"| LocalCPP
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#d4933a"></div> Solid pil = aktiv dataström</div>
+      <div class="legend-item"><div class="legend-dot" style="border:2px dashed #6b7f99;background:transparent"></div> Streckad = ej implementerat</div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       2. MANUELLT KÖRLÄGE
+  ══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span>2 · Manuellt körläge (WASD)</span></div>
+    <div class="diagram-card">
+      <div class="mermaid">
+sequenceDiagram
+    actor Op as Operatör
+    participant GUI as RobotGUI<br/>(PC)
+    participant PI  as PCtoPI<br/>(RPi TCP-server)
+    participant Main as robot_main<br/>(RPi)
+    participant ATM  as PItoATmega<br/>(RPi UART)
+    participant HW   as ATmega<br/>(Styrmodul)
+    participant SNS  as ATmega<br/>(Sensormodul)
+
+    Op->>GUI: Trycker W/A/S/D
+    GUI->>PI: TCP JSON {command:"DRIVE", x_val, y_val}
+    PI->>Main: sätter robot.x, robot.y
+    Main->>ATM: get_dir_angle(x, y) → vinkel
+    ATM->>HW: UART bytearray [0x5B, x_byte, y_byte, 0x5D]
+    HW-->>HW: PWM till vänster/höger motor
+
+    Note over SNS,ATM: 10 Hz timer (Timer1 ISR)
+    SNS->>ATM: UART "$$tid,odo_L,odo_R,gyro\n"
+    ATM-->>PI: uppdaterar sensor_state {left_speed, right_speed}
+    PI-->>GUI: TCP JSON {sensors:{left_speed, right_speed}}
+    GUI-->>GUI: Uppdaterar hastighetsvisning
+
+    Op->>GUI: Släpper tangent
+    GUI->>PI: TCP JSON {command:"STOP"}
+    PI->>Main: command = "STOP"
+    Main->>ATM: send_stop()
+    ATM->>HW: UART [0x5B, 'S', 'S', 0x5D]
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       3. AUTONOMT KÖRLÄGE
+  ══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span>3 · Autonomt körläge</span></div>
+    <div class="diagram-card">
+      <div class="mermaid">
+flowchart TD
+    Start(["Operatör trycker\n'LÄGE: AUTONOM'"])
+    --> GUI["GUI skickar\nAUTO_START via TCP"]
+    --> PCtoPI["PCtoPI tar emot,\nanropar on_autonomous_change(True)"]
+    --> Event["autonomous_active.set()\nstartar autonomous_thread"]
+    --> Loop
+
+    subgraph Loop["🔄 Autonom loop  (50 ms)"]
+        A["LocalCPP.autonomous_drive(atmega)"]
+        --> B{"Lidar-scan\ntillgänglig?"}
+        B -->|Ja| C{"Hinder\n< 300 mm?"}
+        C -->|"Ja, extremt nära\n< 100 mm"| E["atmega.send_stop()"]
+        C -->|"Ja, omplanera"| F["calculate_obstacle_avoidance()\nuppdatera danger_points"]
+        F --> G
+        C -->|Nej| G
+        B -->|Nej| G["Kör mot nästa\nbana-punkt"]
+        G --> H{"dist till\nmål < 0.1 m?"}
+        H -->|Ja| I["path.pop(0)\nnästa punkt"]
+        H -->|Nej| J["atan2(dx,dy) → vinkel\natmega.send_motion_cmd(vinkel)"]
+        J --> K["UART [x,y] → Styrmodul\n→ PWM → motorer"]
+    end
+
+    subgraph Init["📂 Initering (en gång vid start)"]
+        L["LocalCPP.__init__\nöppnar RPLidar"]
+        --> M["load_json(bana.json)"]
+        --> N["create_border()"]
+        --> O["make_path(step_size=0.2)\nsicksack-bana"]
+    end
+
+    Stop(["Operatör trycker STOPP"])
+    --> P["AUTO_STOP via TCP"]
+    --> Q["autonomous_active.clear()\natmega.send_stop()"]
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       4. UART PROTOKOLL
+  ══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span>4 · UART-protokoll</span></div>
+    <div class="diagram-card">
+      <div class="mermaid">
+flowchart LR
+    subgraph PI_to_ATM["RPi → Styrmodul  (9600 baud, ttyACM0)"]
+        direction LR
+        M1["Rörelsekommando\n[ x_byte  y_byte ]\n0x5B … 0x5D"]
+        M2["Stopp\n[ 'S'  'S' ]\n0x5B 0x53 0x53 0x5D"]
+        M3["LED\n{ left  mid  right }\n0x7B … 0x7D"]
+    end
+
+    subgraph ATM_to_PI["Sensormodul → RPi  (10 Hz, ttyUSB1 / ttyACM0)"]
+        direction LR
+        S1["Sensorpaket\n$$tid,odo_L,odo_R,gyro\\n"]
+        S2["Tolkning i PItoATmega.read_sensors()\nleft_speed = odo_L / 100\nright_speed = odo_R / 100"]
+        S1 --> S2
+    end
+
+    subgraph ATM_HW["ATmega  (Timer1 ISR @ 10 Hz)"]
+        direction TB
+        T1["calc_dist_L/R()\nencoder.c"]
+        T2["get_gyro_data(0x94)\ngyro.c  SPI"]
+        T3["send_sensor_data(ms, L, R, gyro)"]
+        T1 & T2 --> T3
+    end
+
+    ATM_HW --> S1
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════
+       5. FILKATALOG
+  ══════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span>5 · Filkatalog</span></div>
+    <div class="diagram-card" style="padding:0; overflow:hidden;">
+      <table class="file-table">
+        <thead>
+          <tr>
+            <th>Fil</th>
+            <th>Typ</th>
+            <th>Kör på</th>
+            <th>Ansvar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>GUI/gränssnitt.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>PC</td>
+            <td>Tkinter-GUI: karta, statuspanel, WASD-styrning, lägesbyte, PID-parametrar</td>
+          </tr>
+          <tr>
+            <td><code>kommunikation_viking/robot_main.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>Huvudloop — startar PCtoPI-tråd, läser sensorer, hanterar manuell/autonom körning</td>
+          </tr>
+          <tr>
+            <td><code>kommunikation_viking/PC_to_PI.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>TCP-server (:12345), tar emot kommandon från GUI, skickar tillbaka sensordata</td>
+          </tr>
+          <tr>
+            <td><code>kommunikation_viking/PI_to_ATmega.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>UART-interface mot Styrmodul: <code>send_motion_cmd</code>, <code>send_stop</code>, <code>turn_on/off_led</code>, <code>read_sensors</code></td>
+          </tr>
+          <tr>
+            <td><code>Coverage_Path_Planning/local_cpp.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>Lokal banplanering, Lidar-hindersdetektering, autonom körning mot bana-punkter</td>
+          </tr>
+          <tr>
+            <td><code>Coverage_Path_Planning/cpp.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>Basklass för CPP — genererar sicksack-bana från <code>bana.json</code></td>
+          </tr>
+          <tr>
+            <td><code>Coverage_Path_Planning/rplidar.py</code></td>
+            <td><span class="file-tag tag-py">Python</span></td>
+            <td>RPi</td>
+            <td>Driver för RPLidar (ttyUSB0) — <code>iter_scans()</code> ger vinkel + avstånd</td>
+          </tr>
+          <tr>
+            <td><code>Coverage_Path_Planning/bana.json</code></td>
+            <td><span class="file-tag tag-json">JSON</span></td>
+            <td>RPi</td>
+            <td>Kartdata — lista av {x, y}-punkter som definierar arbetsområdets gräns</td>
+          </tr>
+          <tr>
+            <td><code>sensormodul/…/main.c</code></td>
+            <td><span class="file-tag tag-c">C / AVR</span></td>
+            <td>ATmega</td>
+            <td>Timer1 ISR @ 10 Hz: läser encoder + gyro via SPI, skickar <code>$$tid,L,R,gyro</code> via UART</td>
+          </tr>
+          <tr>
+            <td><code>sensormodul/…/encoder.c</code></td>
+            <td><span class="file-tag tag-c">C / AVR</span></td>
+            <td>ATmega</td>
+            <td>INT0/INT1-avbrott för vänster/höger hjulencoder — beräknar körd distans</td>
+          </tr>
+          <tr>
+            <td><code>sensormodul/…/gyro.c</code></td>
+            <td><span class="file-tag tag-c">C / AVR</span></td>
+            <td>ATmega</td>
+            <td>SPI-kommunikation med gyroskop — läser register <code>0x94</code></td>
+          </tr>
+          <tr>
+            <td><code>Styrmodul/styrmodulkod.c</code></td>
+            <td><span class="file-tag tag-c">C / AVR</span></td>
+            <td>ATmega</td>
+            <td>Tar emot rörelsebyte via UART, styr motorer med PWM</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        /* Base colours */
+        primaryColor:        '#1a2640',
+        primaryTextColor:    '#e3ddd0',
+        primaryBorderColor:  '#d4933a',
+        lineColor:           '#d4933a',
+        secondaryColor:      '#131d2e',
+        tertiaryColor:       '#0d1622',
+        background:          '#0d1622',
+        mainBkg:             '#1a2640',
+        nodeBorder:          '#253347',
+
+        /* Edges */
+        edgeLabelBackground: '#131d2e',
+
+        /* Cluster / subgraph */
+        clusterBkg:          '#131d2e',
+        clusterBorder:       '#253347',
+        titleColor:          '#d4933a',
+
+        /* Sequence */
+        actorBkg:            '#1a2640',
+        actorBorder:         '#d4933a',
+        actorTextColor:      '#e3ddd0',
+        actorLineColor:      '#253347',
+        signalColor:         '#d4933a',
+        signalTextColor:     '#e3ddd0',
+        labelBoxBkgColor:    '#131d2e',
+        labelBoxBorderColor: '#253347',
+        labelTextColor:      '#e3ddd0',
+        noteBkgColor:        '#1a2640',
+        noteBorderColor:     '#d4933a',
+        noteTextColor:       '#e3ddd0',
+        activationBorderColor: '#d4933a',
+        activationBkgColor:  '#253347',
+
+        /* Font */
+        fontFamily:          'DM Sans, system-ui, sans-serif',
+        fontSize:            '13px',
+      },
+      flowchart: { curve: 'basis', padding: 20 },
+      sequence:  { mirrorActors: false, messageAlign: 'center', useMaxWidth: true },
+    });
+  </script>
+</body>
+</html>

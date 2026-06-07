@@ -1,0 +1,15 @@
+<<<<<<< HEAD
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Övrigt
+*.log
+.env
+.vscode/
+=======
+venv/
+sensordata.csv
+>>>>>>> vision_kom
