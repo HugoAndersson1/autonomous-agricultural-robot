@@ -16,12 +16,17 @@ import csv
 
 
 # 2. sys.path innan egna importer
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+#sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # 3. Tredjepartsbibliotek
 import serial
+from Comms.ATmega_Handler import ATMEGA_TO_PI, PI_TO_ATmega, PI_TO_ATMEGA_init
+from Comms.PC_Handler import PC_Pi_init, PC_to_PI, PI_to_PC
 
+from Simulation.mock_connection import MockSerial
+import Simulation.Visionen_Simulator as Visionen_Simulator
 # 4. Egna moduler
+"""
 from ATmega_Handler import ATMEGA_TO_PI, PI_TO_ATmega, PI_TO_ATMEGA_init
 from PC_Handler import PC_Pi_init, PC_to_PI
 
@@ -31,13 +36,14 @@ import Visionen_Simulator
 from PC_Handler import PC_Pi_init
 from PC_Handler import PC_to_PI
 from PC_Handler import PI_to_PC
+"""
 
 from Reglering.PurePursuit import PurePursuit
-from Reglering import qtm
-from Reglering import Visionen_to_Pi
+from Vision import qtm
+from Vision import Visionen_to_Pi
 from Reglering.bom import Fertilization
 from Reglering.PurePursuit import PurePursuit
-from Reglering.cpp import CPP 
+from Coverage_Path_Planning.cpp import CPP 
 
 # from Reglering.PurePursuit import PurePursuit
 # from position import SensorEstimation
@@ -379,6 +385,6 @@ def main(auto_on, PC_queue, shared_x, shared_y, shared_R, position_lock,shared_p
         print("\nAvbryter... Skapar sammanställning.")
 
 if __name__ == "__main__":
-    simulation = False
+    simulation = True
 
     startup(simulation)

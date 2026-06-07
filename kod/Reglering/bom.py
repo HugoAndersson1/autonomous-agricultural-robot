@@ -2,7 +2,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from Reglering.cpp import CPP
+from Coverage_Path_Planning.cpp import CPP
 
 #I full fart kör roboten gissningsvis 50mm per iteration
 

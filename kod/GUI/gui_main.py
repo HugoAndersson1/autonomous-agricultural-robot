@@ -1,18 +1,13 @@
 import tkinter as tk
 import queue
-from status_panel import StatusPanel
-from led_panel import LedPanel
-from map_panel import MapPanel
+from GUI.status_panel import StatusPanel
+from GUI.led_panel import LedPanel
+from GUI.map_panel import MapPanel
 import sys
 import os
 import threading
 
-parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-reglering_path = os.path.join(parent_dir, "Reglering")
-comms_path = os.path.join(parent_dir, "Comms")
-sys.path.append(reglering_path)
-sys.path.append(comms_path)
-from cpp import CPP
+from Coverage_Path_Planning.cpp import CPP
 
 class RobotGUI:
     def __init__(self, root, atmega_queue):
@@ -75,9 +70,9 @@ class RobotGUI:
         #self.bom()
 
     def network_setup(self):
-        from PC_Sender import PiClient
-        self.robot = PiClient(ip="192.168.0.125", port=12345)
-        #self.robot = PiClient(ip="172.30.175.226", port=12345)
+        from Comms.PC_Sender import PiClient
+        #self.robot = PiClient(ip="192.168.0.125", port=12345)
+        self.robot = PiClient(ip="172.30.175.226", port=12345)
         self.robot.connect(self.ATmega_queue)
 
         self.listed_thread = threading.Thread(
